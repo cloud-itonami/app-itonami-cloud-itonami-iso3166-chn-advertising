@@ -8,7 +8,7 @@
     `:campaign/publish` NEVER auto-commit at any phase,
     `:campaign/intake` MAY auto-commit when clean, and every decision
     (commit OR hold) leaves exactly one ledger fact."
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [kotoba.test :refer [deftest is testing]]
             [langgraph.graph :as g]
             [adreview.store :as store]
             [adreview.operation :as op]))
