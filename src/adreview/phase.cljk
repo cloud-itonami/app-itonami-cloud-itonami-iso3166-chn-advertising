@@ -21,7 +21,7 @@
   `adreview.governor`'s `:actuation/submit-review`/
   `:actuation/publish-campaign` high-stakes gate enforces the same
   invariant independently -- two layers, not one, agree on this."
-  (:require [clojure.set :as set]))
+  (:require [kotoba.lang.coll :as set]))
 
 (def read-ops  #{})
 (def write-ops #{:campaign/intake :regime/assess :review/submit :campaign/publish})
