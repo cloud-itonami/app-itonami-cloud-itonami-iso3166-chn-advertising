@@ -3,7 +3,7 @@
   jurisdiction has NO spec-basis, coverage is reported honestly, and
   the reviewed-category set is CLOSED (a category nobody put in it is
   not silently swept in)."
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [kotoba.test :refer [deftest is testing]]
             [adreview.facts :as facts]))
 
 (deftest chn-has-a-cited-spec-basis

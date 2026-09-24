@@ -2,7 +2,7 @@
   "The pure record layer: it never mints a 广告批准文号, its ceiling and
   validity checks distinguish 'within limits' from 'un-checkable', and
   its dates order correctly without a date library."
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [kotoba.test :refer [deftest is testing]]
             [adreview.registry :as registry]))
 
 ;; ----------------------------- ceiling -----------------------------
