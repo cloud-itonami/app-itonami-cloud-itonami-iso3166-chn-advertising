@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-chn-advertising
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.chnadvertisingreview.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-chn-advertising")
+  (:iri-base "https://itonami.cloud/ns/chn-advertising-review#")
+
+  (class :chn-advertising-review/AdCampaign
+    (:extends [:kotoba/Resource])
+    (:implements [:chn-advertising-review/DomainGovernedArtifact])
+    (:primary-key :chn-advertising-review/entityId)
+    (:required [:chn-advertising-review/entityId :chn-advertising-review/campaignId :chn-advertising-review/campaignName :chn-advertising-review/productCategory :chn-advertising-review/advertiserEntityId :chn-advertising-review/submissionTimestamp :chn-advertising-review/isApproved])
+    (:invariant "A campaign with a product category requiring pre-approval must not be marked isApproved=true unless all HARD compliance checks have passed a")
+    (:meaning "governor"))
+
+  (class :chn-advertising-review/ComplianceCheck
+    (:extends [:kotoba/Resource])
+    (:implements [:chn-advertising-review/DomainGovernedArtifact])
+    (:primary-key :chn-advertising-review/entityId)
+    (:required [:chn-advertising-review/entityId :chn-advertising-review/checkId :chn-advertising-review/checkCode :chn-advertising-review/severity :chn-advertising-review/isPassed :chn-advertising-review/evaluationTimestamp :chn-advertising-review/detailMessage])
+    (:invariant "Review phases linked to a campaign must be in strictly increasing sequenceOrder, and no phase may be isCompleted=true before its predecessor")
+    (:meaning "workflow"))
+
+  (class :chn-advertising-review/ApprovalRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:chn-advertising-review/DomainGovernedArtifact])
+    (:primary-key :chn-advertising-review/entityId)
+    (:required [:chn-advertising-review/entityId :chn-advertising-review/approvalId :chn-advertising-review/approverId :chn-advertising-review/decision :chn-advertising-review/decisionTimestamp :chn-advertising-review/rationale :chn-advertising-review/isOverride])
+    (:invariant "A RegulatoryRegistryEntry with isActive=false must not be referenced by any ComplianceCheck evaluated after its effectiveDate.")
+    (:meaning "registry"))
+
+  (class :chn-advertising-review/RegulatoryRegistryEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:chn-advertising-review/DomainGovernedArtifact])
+    (:primary-key :chn-advertising-review/entityId)
+    (:required [:chn-advertising-review/entityId :chn-advertising-review/entryId :chn-advertising-review/categoryCode :chn-advertising-review/regulationReference :chn-advertising-review/requiresPreApproval :chn-advertising-review/effectiveDate :chn-advertising-review/isActive])
+    (:invariant "An AdvertisingEntity with jurisdictionCode=CHN must have all linked AdCampaigns evaluated under CHN-specific regulatory rules.")
+    (:meaning "entity"))
+
+  (class :chn-advertising-review/ReviewPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:chn-advertising-review/DomainGovernedArtifact])
+    (:primary-key :chn-advertising-review/entityId)
+    (:required [:chn-advertising-review/entityId :chn-advertising-review/phaseId :chn-advertising-review/phaseName :chn-advertising-review/sequenceOrder :chn-advertising-review/isCompleted :chn-advertising-review/enteredAt :chn-advertising-review/completedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A phase in the advertising review workflow (e.g. intake, evaluation, approval, publication)."))
+
+  (class :chn-advertising-review/AdvertisingEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:chn-advertising-review/DomainGovernedArtifact])
+    (:primary-key :chn-advertising-review/entityId)
+    (:required [:chn-advertising-review/entityId :chn-advertising-review/entityName :chn-advertising-review/registrationNumber :chn-advertising-review/jurisdictionCode :chn-advertising-review/registeredAt :chn-advertising-review/isActive])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An advertising operator, agency, or brand registered in the system for placing advertisements in the Chinese market."))
+
+  (relation :chn-advertising-review/campaignHasComplianceChecks
+    (:from :chn-advertising-review/AdCampaign)
+    (:to :chn-advertising-review/ComplianceCheck)
+    (:foreign-key :chn-advertising-review/entityId))
+
+  (relation :chn-advertising-review/campaignHasApprovalRecords
+    (:from :chn-advertising-review/AdCampaign)
+    (:to :chn-advertising-review/ApprovalRecord)
+    (:foreign-key :chn-advertising-review/entityId))
+
+  (relation :chn-advertising-review/complianceCheckMapsToRegistryEntry
+    (:from :chn-advertising-review/ComplianceCheck)
+    (:to :chn-advertising-review/RegulatoryRegistryEntry)
+    (:foreign-key :chn-advertising-review/entityId))
+
+  (relation :chn-advertising-review/campaignTraversesPhases
+    (:from :chn-advertising-review/AdCampaign)
+    (:to :chn-advertising-review/ReviewPhase)
+    (:foreign-key :chn-advertising-review/entityId))
+
+  (relation :chn-advertising-review/advertisingEntityOwnsCampaigns
+    (:from :chn-advertising-review/AdvertisingEntity)
+    (:to :chn-advertising-review/AdCampaign)
+    (:foreign-key :chn-advertising-review/entityId))
+
+  (action :chn-advertising-review/submit-campaign-for-review
+    (:target :chn-advertising-review/AdCampaign)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submit a new advertising campaign for pre-publication review, triggering the compliance governor evaluation pipeline."))
+
+  (action :chn-advertising-review/approve-campaign
+    (:target :chn-advertising-review/AdCampaign)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a human approval decision on a campaign. Cannot override HARD compliance checks."))
+
+  (action :chn-advertising-review/reject-campaign
+    (:target :chn-advertising-review/AdCampaign)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a rejection decision on a campaign with mandatory rationale."))
+
+  (action :chn-advertising-review/register-registry-entry
+    (:target :chn-advertising-review/RegulatoryRegistryEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Add or update a regulatory registry entry mapping a product category to advertising requirements."))
+
+  (action :chn-advertising-review/advance-review-phase
+    (:target :chn-advertising-review/ReviewPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a review phase as completed and advance the campaign to the next phase in the workflow."))
+
+)
