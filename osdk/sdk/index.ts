@@ -1,22 +1,16 @@
-export {
-  advanceReviewPhase,
-  approveCampaign,
-  registerRegistryEntry,
-  rejectCampaign,
-  submitCampaignForReview,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  AdCampaign,
-  AdvertisingEntity,
-  ApprovalRecord,
-  ComplianceCheck,
-  RegulatoryRegistryEntry,
-  ReviewPhase,
+  RepositoryAnchor,
+  Iso3166ChnAdvertisingConceptNode,
+  Iso3166ChnAdvertisingCrosswalkEdge,
+  Iso3166ChnAdvertisingReceipt,
+  Iso3166ChnAdvertisingSchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
